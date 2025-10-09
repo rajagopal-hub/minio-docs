@@ -1,0 +1,44 @@
+Unable to run SQL Not implemented when reading CSV file #5213."
+
+Background
+MinIO supports running SQL queries on objects stored in its buckets using the mc sql command. This feature typically supports querying CSV, JSON, or Parquet files via S3 Select API. Users try to execute SQL-like queries on CSV files stored in the bucket but encounter errors stating "Not implemented" or similar messages indicating lack of support when attempting to run SQL on these files.
+
+Root Cause Analysis
+The error arises because the SQL query feature supports only specific file formats and contexts. The current MinIO implementation may not support running SQL queries directly on generic CSV files in certain conditions or configurations.
+
+The Not implemented message indicates that the functionality to parse or query the CSV file content via SQL is not available for the file or the request made.
+
+This limitation might also relate to missing or incomplete support for SQL querying on CSV files stored in MinIO using mc sql as it expects specific parameters or file structures.
+
+Users running queries without specifying the filename or on unsupported files will encounter this "Not implemented" error.
+
+Impact Assessment
+Users are unable to filter or query CSV data directly within MinIO storage using SQL, limiting analytics and processing capabilities.
+
+Workarounds such as downloading the file and querying locally add operational overhead and reduce efficiency.
+
+Automated workflows relying on querying object contents in situ are blocked by this limitation.
+
+Solution and Remediation Steps
+Confirm that the files are properly formatted CSVs compatible with S3 Select API requirements.
+
+Specify the exact filename in the mc sql command to target a single CSV object instead of running commands on all files or entire buckets.
+
+Verify MinIO server settings and ensure the feature is enabled and the version supports SQL querying on CSV files.
+
+If native support is not available, consider processing CSV files externally with client-side tools or ETL pipelines.
+
+Monitor MinIO releases and documentation for enhanced CSV query support or alternative solutions.
+
+Verification Steps After Fix
+Run a targeted mc sql command specifying the CSV filename:
+mc sql --query "SELECT * FROM S3Object" alias/bucket/file.csv
+
+Confirm that the query executes without "Not implemented" or related errors.
+
+Validate that the query output matches expected CSV content filtered/processed as per the SQL query.
+
+Test on different CSV files to ensure consistent behavior.
+
+Conclusion
+The "Not implemented" error when running SQL queries on CSV files in MinIO is due to current limitations in query support or incorrect command usage. Proper command syntax, file targeting, and ensuring compatible CSV formats help avoid this issue. If unavailable, external processing remains a necessary workaround until MinIO expands built-in SQL query capabilities on CSV data.
